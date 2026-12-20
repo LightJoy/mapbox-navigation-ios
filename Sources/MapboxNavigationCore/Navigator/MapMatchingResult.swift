@@ -30,6 +30,9 @@ public struct MapMatchingResult: Equatable, @unchecked Sendable {
     /// When map matcher snaps to a road, this is the confidence in the chosen edge from all nearest edges.
     public var roadEdgeMatchProbability: Double
 
+    /// Nil when the native status cannot confirm the current road.
+    public private(set) var isInTunnel: Bool? = nil
+
     /// Creates a new `MapMatchingResult` with given parameters
     ///
     /// It is not intended for user to create his own `MapMatchingResult` except for testing purposes.
@@ -56,6 +59,9 @@ public struct MapMatchingResult: Equatable, @unchecked Sendable {
         self.isOffRoad = status.offRoadProba > 0.5
         self.offRoadProbability = Double(status.offRoadProba)
         self.isTeleport = status.mapMatcherOutput.isTeleport
+        self.isInTunnel = (status.stale || status.isFallback)
+            ? nil
+            : status.inTunnel
         self.roadEdgeMatchProbability = Double(status.mapMatcherOutput.matches.first?.proba ?? 0.0)
     }
 }
